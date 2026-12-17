@@ -27,7 +27,7 @@ This guide covers the official TIBCO synchronization script, safe copy methods f
 
 ### Credentials
 
-- [ ] TIBCO JFrog registry credentials for current releases (`csgprdusw2reposaas.jfrog.io`; repository `tibco-platform-docker-dev`)
+- [ ] TIBCO JFrog registry credentials: the registry URL and credentials issued for your TIBCO account (documented defaults: `csgprduswrepoedge.jfrog.io` for US or `csgprdeuwrepoedge.jfrog.io` for EU; repository `tibco-platform-docker-prod`)
 - [ ] AWS IAM credentials with `ecr:GetAuthorizationToken` and push permissions to the target ECR repository
 - [ ] `RELEASE_VERSION` — the TIBCO Platform version being deployed (current example: `1.22.0`)
 
@@ -52,8 +52,8 @@ TIBCO provides an official synchronization script at [`scripts/sync-artifacts/sy
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `SOURCE_REGISTRY` | TIBCO JFrog source registry | `csgprdusw2reposaas.jfrog.io` |
-| `SOURCE_REGISTRY_REPO` | Source repository for current platform images | `tibco-platform-docker-dev` |
+| `SOURCE_REGISTRY` | TIBCO JFrog source registry | `csgprduswrepoedge.jfrog.io` (EU: `csgprdeuwrepoedge.jfrog.io`) |
+| `SOURCE_REGISTRY_REPO` | Source repository for platform images (script default) | `tibco-platform-docker-prod` |
 | `SOURCE_REGISTRY_USERNAME` | JFrog username | `john.doe@company.com` |
 | `SOURCE_REGISTRY_PASSWORD` | JFrog password or API token | `AKCp8...` |
 | `RELEASE_VERSION` | Platform version (`major.minor.patch`) | `1.22.0` |
@@ -77,8 +77,8 @@ TIBCO provides an official synchronization script at [`scripts/sync-artifacts/sy
 # Get an ECR auth token
 ECR_TOKEN=$(aws ecr get-login-password --region us-east-1)
 
-export SOURCE_REGISTRY="csgprdusw2reposaas.jfrog.io"
-export SOURCE_REGISTRY_REPO="tibco-platform-docker-dev"
+export SOURCE_REGISTRY="csgprduswrepoedge.jfrog.io"   # EU: csgprdeuwrepoedge.jfrog.io
+export SOURCE_REGISTRY_REPO="tibco-platform-docker-prod"
 export SOURCE_REGISTRY_USERNAME="john.doe@company.com"
 export SOURCE_REGISTRY_PASSWORD="AKCp8mnyYZQ..."
 export RELEASE_VERSION="1.22.0"
@@ -117,7 +117,7 @@ Any of the safe methods below perform registry-to-registry copies that stream ra
 
 ## Safe Image Copy Methods
 
-> **Registry/version note:** The official 1.22 platform sync uses `csgprdusw2reposaas.jfrog.io/tibco-platform-docker-dev` and the matching 1.22.0 manifests. The static TCI plugin-image examples below refer to legacy plugin artifacts in the older `tibco-platform-docker-prod` repository; do not use those sample tags as the 1.22 platform bill of materials.
+> **Registry/version note:** The official 1.22 platform sync uses the TIBCO registry (`csgprduswrepoedge.jfrog.io` or `csgprdeuwrepoedge.jfrog.io`), repository `tibco-platform-docker-prod`, and the matching 1.22.0 image manifests. The static TCI plugin-image examples below are legacy plugin artifacts; do not use those sample tags as the 1.22 platform bill of materials.
 
 ### Method 1 — sync-images.sh (Recommended)
 

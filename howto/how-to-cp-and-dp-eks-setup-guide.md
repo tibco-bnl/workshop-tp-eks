@@ -130,7 +130,7 @@ The complete list of variables used in this guide, organized by purpose. All are
 
 | Variable | Default | Description |
 |:---------|:--------|:------------|
-| `TP_CONTAINER_REGISTRY_URL` | `csgprdusw2reposaas.jfrog.io` | TIBCO JFrog registry URL |
+| `TP_CONTAINER_REGISTRY_URL` | `csgprduswrepoedge.jfrog.io` | TIBCO JFrog registry URL (US; EU: `csgprdeuwrepoedge.jfrog.io`). Use the registry URL and credentials issued for your TIBCO account |
 | `TP_CONTAINER_REGISTRY_USER` | _(empty)_ | JFrog username |
 | `TP_CONTAINER_REGISTRY_PASSWORD` | _(empty)_ | JFrog password/API key |
 
@@ -1409,7 +1409,7 @@ global:
       url: "${TP_CONTAINER_REGISTRY_URL}"
       username: "${TP_CONTAINER_REGISTRY_USER}"
       password: "${TP_CONTAINER_REGISTRY_PASSWORD}"
-      repository: "tibco-platform-docker-dev"
+      repository: "tibco-platform-docker-prod"
     imagePullSecrets:
       - name: tibco-container-registry-credentials
     createNetworkPolicy: ${TP_ENABLE_NETWORK_POLICY}
@@ -1544,7 +1544,7 @@ global:
       url: "${TP_CONTAINER_REGISTRY_URL}"
       username: "${TP_CONTAINER_REGISTRY_USER}"
       password: "${TP_CONTAINER_REGISTRY_PASSWORD}"
-      repository: "tibco-platform-docker-dev"
+      repository: "tibco-platform-docker-prod"
     imagePullSecrets:
       - name: tibco-container-registry-credentials
     createNetworkPolicy: ${TP_ENABLE_NETWORK_POLICY}
@@ -1695,7 +1695,7 @@ global:
       url: "${TP_CONTAINER_REGISTRY_URL}"
       username: "${TP_CONTAINER_REGISTRY_USER}"
       password: "${TP_CONTAINER_REGISTRY_PASSWORD}"
-      repository: "tibco-platform-docker-dev"
+      repository: "tibco-platform-docker-prod"
     imagePullSecrets:
       - name: tibco-container-registry-credentials
     createNetworkPolicy: ${TP_ENABLE_NETWORK_POLICY}
@@ -1861,7 +1861,7 @@ global:
       url: "${TP_CONTAINER_REGISTRY_URL}"
       username: "${TP_CONTAINER_REGISTRY_USER}"
       password: "${TP_CONTAINER_REGISTRY_PASSWORD}"
-      repository: "tibco-platform-docker-dev"
+      repository: "tibco-platform-docker-prod"
     imagePullSecrets:
       - name: tibco-container-registry-credentials
     createNetworkPolicy: ${TP_ENABLE_NETWORK_POLICY}
@@ -1985,7 +1985,7 @@ global:
       url: "${TP_CONTAINER_REGISTRY_URL}"
       username: "${TP_CONTAINER_REGISTRY_USER}"
       password: "${TP_CONTAINER_REGISTRY_PASSWORD}"
-      repository: "tibco-platform-docker-dev"
+      repository: "tibco-platform-docker-prod"
     imagePullSecrets:
       - name: tibco-container-registry-credentials
     createNetworkPolicy: ${TP_ENABLE_NETWORK_POLICY}
@@ -2122,7 +2122,7 @@ global:
       url: "${TP_CONTAINER_REGISTRY_URL}"
       username: "${TP_CONTAINER_REGISTRY_USER}"
       password: "${TP_CONTAINER_REGISTRY_PASSWORD}"
-      repository: "tibco-platform-docker-dev"
+      repository: "tibco-platform-docker-prod"
     imagePullSecrets:
       - name: tibco-container-registry-credentials
     createNetworkPolicy: ${TP_ENABLE_NETWORK_POLICY}
