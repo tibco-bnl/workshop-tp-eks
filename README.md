@@ -2,9 +2,9 @@
 
 This repository contains workshop guides for deploying TIBCO Platform on Amazon Elastic Kubernetes Service (EKS). It covers full Control Plane plus Data Plane deployments, Data Plane-only deployments, DNS, storage, observability, prerequisites, and optional Azure DevOps automation.
 
-> **Current release:** [v1.22.0](./releases/v1.22.0)
-> **TIBCO Platform Control Plane:** 1.22.0
-> **Upgrading from 1.18.0?** Upgrade to 1.19.0, then 1.20.0, then 1.21.0, then 1.22.0; see the [1.22.0 upgrade path](./releases/v1.22.0#upgrade-from-1210).
+> **Current release:** [v1.23.0](./releases/v1.23.0)
+> **TIBCO Platform Control Plane:** 1.23.0
+> **Upgrading from 1.18.0?** Upgrade to 1.19.0, then 1.20.0, then 1.21.0, then 1.22.0, then 1.23.0; see the [1.23.0 upgrade path](./releases/v1.23.0#upgrade-from-1220).
 
 > **Workshop scope:** These guides are for evaluation, development, demos, and workshops. For production deployments, work with TIBCO Support, TIBCO SI Partners, or your TIBCO account team and follow the official TIBCO Platform documentation.
 
@@ -14,7 +14,7 @@ This repository contains workshop guides for deploying TIBCO Platform on Amazon 
 |------|---------------|
 | Plan CP/DP topology, DTAP, and subscription strategy | [Topology options](./howto/topology-options) |
 | Deploy Control Plane and Data Plane on one EKS cluster | [CP + DP setup guide](./howto/how-to-cp-and-dp-eks-setup-guide) |
-| Apply 1.22-specific install or upgrade notes | [v1.22 quick reference](./howto/v1.22/QUICK-REFERENCE) |
+| Apply 1.23-specific install or upgrade notes | [v1.23 quick reference](./howto/v1.23/QUICK-REFERENCE) |
 | Pass through 1.19 when upgrading from 1.18 | [v1.19 overlay](./howto/v1.19/how-to-cp-and-dp-eks-setup-guide) |
 | Connect an EKS Data Plane to an existing Control Plane | [Data Plane-only guide](./howto/how-to-dp-eks-setup-guide) |
 | Configure Route 53 and DNS records | [Route 53 DNS guide](./howto/how-to-add-dns-records-eks-aws) |
@@ -24,15 +24,16 @@ This repository contains workshop guides for deploying TIBCO Platform on Amazon 
 
 ## Current Release Highlights
 
-TIBCO Platform 1.22.0 on EKS adds resource customization for infrastructure components on Kubernetes and Control Tower Data Planes, on-demand installation of Control Tower infrastructure components, an Application Operator permission, application log download from the Control Plane UI, Amazon Bedrock and an EMS MCP server for TESSA, new BW5/BW6 alert categories (Instance Count and App Status), a BW5 REST API for Control Tower, and Flogo password-type engine variables. NGINX Ingress Controller support is removed from TIBCO Operated Control Plane. Self-hosted upgrades also include a `tp-cp-o11y` values layout change handled by the upgrade assistant.
+TIBCO Platform 1.23.0 on EKS adds the AWS ALB (AWS Load Balancer) ingress controller for Control Plane and Kubernetes Data Planes, multiple global container registries selectable per Data Plane, PromQL-based custom alerts with automatic alert actions, Audit History, license and OAuth token expiration alerts, shareable observability dashboard templates, Native Control Tower on Windows, Oracle Database 19c for self-hosted Control Plane, and Kubernetes 1.37 certification. TESSA gains custom/EU OpenAI endpoints, file upload, Google Vertex AI, and a self-hosted deployment chart; TESSA write operations are removed. Capability updates include the new BusinessConnect (Container) capability, BW5/BW6 Not Ready and Restart Count alerts, BW5 Transactions and graceful shutdown, and Flogo upgrades from build zip files and ALB endpoint publishing. The system requirements now list PostgreSQL 17.x; this workshop still provisions Aurora PostgreSQL 16.8 (see the release notes).
 
-For version-specific features, chart versions, known issues, and upgrade requirements, see the [v1.22.0 release notes](./releases/v1.22.0) and [v1.22 quick reference](./howto/v1.22/QUICK-REFERENCE). The EKS guides continue to use Aurora with `rds.force_ssl=1`; retain the EKS storage, identity, networking, and DNS prerequisites.
+For version-specific features, chart versions, known issues, and upgrade requirements, see the [v1.23.0 release notes](./releases/v1.23.0) and [v1.23 quick reference](./howto/v1.23/QUICK-REFERENCE). The EKS guides continue to use Aurora with `rds.force_ssl=1`; retain the EKS storage, identity, networking, and DNS prerequisites.
 
 ## Release Matrix
 
 | Version | Status | Where to start |
 |---------|--------|----------------|
-| 1.22.0 | Current, recommended for new deployments | [Release notes](./releases/v1.22.0), [quick reference](./howto/v1.22/QUICK-REFERENCE) |
+| 1.23.0 | Current, recommended for new deployments | [Release notes](./releases/v1.23.0), [quick reference](./howto/v1.23/QUICK-REFERENCE) |
+| 1.22.0 | Previous release | [Release notes](./releases/v1.22.0), [quick reference](./howto/v1.22/QUICK-REFERENCE) |
 | 1.21.0 | Previous release | [Release notes](./releases/v1.21.0), [quick reference](./howto/v1.21/QUICK-REFERENCE) |
 | 1.20.0 | Previous release | [Release notes](./releases/v1.20.0), [historical overlay](./howto/v1.20/how-to-cp-and-dp-eks-setup-guide) |
 | 1.19.0 | Previous release, mandatory hop from 1.18.0 | [Release notes](./releases/v1.19.0), [v1.19 overlay](./howto/v1.19/how-to-cp-and-dp-eks-setup-guide) |
@@ -44,6 +45,7 @@ For version-specific features, chart versions, known issues, and upgrade require
 
 | From | To | Guide |
 |------|----|-------|
+| 1.22.0 | 1.23.0 | [Upgrade path](./releases/v1.23.0#upgrade-from-1220) |
 | 1.21.0 | 1.22.0 | [Upgrade path](./releases/v1.22.0#upgrade-from-1210) |
 | 1.20.0 | 1.21.0 | [Upgrade path](./releases/v1.21.0#upgrade-from-1200) |
 | 1.19.0 | 1.20.0 | [Upgrade path](./releases/v1.20.0#upgrade-path-from-v1190) |
@@ -58,7 +60,7 @@ The official upgrade assistants in `tp-helm-charts/scripts/<version>/upgrade.sh`
 
 Use this path for workshops, evaluations, demos, and standalone development environments. It deploys TIBCO Platform Control Plane and Data Plane into the same EKS cluster with Aurora PostgreSQL, EFS, EBS gp3, Route 53, ACM, ALB, and Traefik (or optionally Gateway API).
 
-Start with the [CP + DP setup guide](./howto/how-to-cp-and-dp-eks-setup-guide), then review the [v1.22 quick reference](./howto/v1.22/QUICK-REFERENCE) and current release notes.
+Start with the [CP + DP setup guide](./howto/how-to-cp-and-dp-eks-setup-guide), then review the [v1.23 quick reference](./howto/v1.23/QUICK-REFERENCE) and current release notes.
 
 ### EKS Data Plane Only
 
@@ -74,7 +76,7 @@ Start with the [Data Plane observability guide](./howto/how-to-dp-eks-observabil
 
 ## Required Tools
 
-Install and configure these before starting. Confirm current AWS/eksctl availability and the TIBCO 1.22 system requirements:
+Install and configure these before starting. Confirm current AWS/eksctl availability and the TIBCO 1.23 system requirements:
 
 | Tool | Recommended version |
 |------|---------------------|
@@ -92,12 +94,12 @@ You also need AWS permissions for EKS, IAM, EC2/VPC, Route 53, ACM, EFS, EBS, an
 
 | Area | Baseline |
 |------|----------|
-| Kubernetes | TIBCO 1.22.0 certifies Kubernetes 1.35; confirm regional EKS availability |
+| Kubernetes | TIBCO 1.23.0 certifies Kubernetes 1.37; confirm regional EKS availability |
 | Worker nodes | 3+ `m5a.xlarge` or larger for CP + DP workshops |
-| Database | Amazon Aurora PostgreSQL 16 with `rds.force_ssl=1` |
+| Database | Amazon Aurora PostgreSQL 16 with `rds.force_ssl=1` (TIBCO 1.23.0 system requirements list PostgreSQL 17.x; see the [release notes](./releases/v1.23.0#eks-requirements-and-operator-notes)) |
 | Storage | Amazon EFS for shared files, Amazon EBS gp3 for block storage |
 | DNS and TLS | Route 53 hosted zone and ACM wildcard certificate |
-| Ingress and Gateway API | AWS ALB with Traefik 3.3.4 for the baseline (NGINX Ingress Controller support is removed); optional Gateway API with NGINX Gateway Fabric 2.3.0, Traefik `traefik-39.0.7`, Istio 1.28.2, or NetScaler |
+| Ingress and Gateway API | AWS ALB with Traefik for the baseline (1.23.0 certifies Traefik 3.7.13 and ALB 3.5.0; NGINX Ingress Controller support is removed); optional Gateway API with NGINX Gateway Fabric 2.3.0, Traefik `traefik-39.0.7`, Istio 1.28.2, or NetScaler |
 | AWS identity | IAM Roles for Service Accounts (IRSA) |
 
 ## Repository Map
@@ -112,7 +114,8 @@ workshop-tp-eks/
 |   |-- how-to-add-dns-records-eks-aws.md
 |   |-- how-to-sync-images.md
 |   |-- prerequisites-checklist-for-customer.md
-|   |-- v1.22/                      # current release quick reference
+|   |-- v1.23/                      # current release quick reference
+|   |-- v1.22/                      # previous release quick reference
 |   |-- v1.21/                      # previous release quick reference
 |   |-- v1.20/                      # historical release overlay
 |   |   |-- how-to-cp-and-dp-eks-setup-guide.md
@@ -124,7 +127,7 @@ workshop-tp-eks/
 |-- docs/
 |   `-- firewall-requirements-eks.md
 |-- pipelines/azure-devops/
-|-- releases/                       # v1.16.0 ... v1.22.0
+|-- releases/                       # v1.16.0 ... v1.23.0
 `-- scripts/env.sh
 ```
 
@@ -135,7 +138,7 @@ The [Azure DevOps pipeline folder](https://github.com/tibco-bnl/workshop-tp-eks/
 | Pipeline | Purpose |
 |----------|---------|
 | [test-postgres-connectivity.yml](./pipelines/azure-devops/test-postgres-connectivity.yml) | Validate Aurora PostgreSQL connectivity from inside EKS before deploying Control Plane |
-| [deploy-tibco-control-plane.yml](./pipelines/azure-devops/deploy-tibco-control-plane.yml) | Create prerequisites, generate `tibco-cp-base` values, deploy Control Plane (default chart 1.22.0), and verify access |
+| [deploy-tibco-control-plane.yml](./pipelines/azure-devops/deploy-tibco-control-plane.yml) | Create prerequisites, generate `tibco-cp-base` values, deploy Control Plane (default chart 1.23.0), and verify access |
 | [check-namespace-health.yml](./pipelines/azure-devops/check-namespace-health.yml) | Scheduled or manual CP/DP namespace diagnostics for pods, PVCs, events, ingresses, secrets, and node pressure |
 
 All pipelines expect an Azure DevOps variable group named `tibco-platform-eks-secrets`; production use should link it to Azure Key Vault.
@@ -169,16 +172,16 @@ Start with these checks before raising a support ticket:
 1. Run [check-namespace-health.yml](./pipelines/azure-devops/check-namespace-health.yml) if you use Azure DevOps automation.
 2. Review pod, event, PVC, ingress, and node-pressure findings in the affected namespace.
 3. Verify Route 53 records, ACM certificate ARN, ALB status, EFS/EBS CSI drivers, and Aurora PostgreSQL connectivity.
-4. Compare your generated Helm values with the current guide and [v1.22 quick reference](./howto/v1.22/QUICK-REFERENCE).
+4. Compare your generated Helm values with the current guide and [v1.23 quick reference](./howto/v1.23/QUICK-REFERENCE).
 5. If an upgrade fails, follow the version-specific recovery guidance and record Helm history before retrying.
 
 ## Official References
 
-- [TIBCO Platform Control Plane 1.22.0 Documentation](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm)
+- [TIBCO Platform Control Plane 1.23.0 Documentation](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm)
 - [TIBCO Platform Control Plane 1.19.0 Documentation](https://docs.tibco.com/pub/platform-cp/1.19.0/doc/html/Default.htm)
 - [TIBCO Helm Charts Repository](https://github.com/TIBCOSoftware/tp-helm-charts)
 - [Official EKS workshop assets in tp-helm-charts](https://github.com/TIBCOSoftware/tp-helm-charts/tree/main/docs/workshop/eks)
-- [Official upgrade scripts (including 1.22.0)](https://github.com/TIBCOSoftware/tp-helm-charts/tree/main/scripts)
+- [Official upgrade scripts (including 1.23.0)](https://github.com/TIBCOSoftware/tp-helm-charts/tree/main/scripts)
 - [Amazon EKS Documentation](https://docs.aws.amazon.com/eks/)
 - [eksctl Documentation](https://eksctl.io/)
 

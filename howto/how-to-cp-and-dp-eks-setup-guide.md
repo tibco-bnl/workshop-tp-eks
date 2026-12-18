@@ -13,16 +13,18 @@ title: TIBCO Platform Control Plane and Data Plane Setup on EKS
 
 **Estimated Time**: 4-6 hours (first-time installation)
 
-**Last Updated**: 2026-11-10 (v1.22.0)
+**Last Updated**: 2026-12-18 (v1.23.0)
 
 > **Note:** This workshop is NOT meant for production deployment.
 
-> **Version note:** This shared EKS CP+DP baseline targets Control Plane 1.22.0. See the [1.22 quick reference](./v1.22/QUICK-REFERENCE) and [release notes](../releases/v1.22.0). Release overlays remain available for historical installations.
+> **Version note:** This shared EKS CP+DP baseline targets Control Plane 1.23.0. See the [1.23 quick reference](./v1.23/QUICK-REFERENCE) and [release notes](../releases/v1.23.0). Release overlays remain available for historical installations.
 
-> **Version 1.22.0 Update**: `tibco-cp-base` is 1.22.0; `dp-configure-namespace` is 1.22.3 and `dp-core-infrastructure` is 1.22.5. Chart versions are not necessarily aligned: Messaging and Hawk are 1.22.14.
-> - 1.22 removes NGINX Ingress Controller support from TIBCO Operated Control Plane; customers may continue to use it in their own deployments, but TIBCO no longer officially supports or recommends it with Control Plane and Data Planes. Prefer Traefik or a supported Gateway API controller for new deployments (see Part 8).
-> - The 1.22 upgrade assistant upgrades Control Plane only; upgrade capability charts and Data Plane infrastructure/capabilities separately. It checks deployed `app_version` 1.21.0 and migrates the `tp-cp-o11y.capabilities.o11y` values layout (the `default` and `withResources` sections are merged).
-> - Continue to follow EKS-specific prerequisites for Aurora PostgreSQL, EFS/EBS, IAM, and cluster-version availability; do not infer EKS support solely from Kubernetes 1.35 certification.
+> **Version 1.23.0 Update**: `tibco-cp-base` is 1.23.0; `dp-configure-namespace` and `dp-core-infrastructure` are both 1.23.5. Chart versions are not necessarily aligned: Messaging is 1.23.8 and Hawk is 1.23.7.
+> - 1.23 certifies Kubernetes 1.37 and lists PostgreSQL 17.x for self-hosted Control Plane (1.22: PostgreSQL 16). This guide, like the official `tp-helm-charts` EKS workshop, still provisions Aurora PostgreSQL 16.8; confirm the supported PostgreSQL version with TIBCO before production use.
+> - 1.23 adds ALB (AWS Load Balancer) 3.5.0 as a supported ingress controller for Control Plane and Data Plane. This guide keeps the two-tier ALB + Traefik/NGINX path. Flogo endpoints published directly through ALB need AWS Load Balancer Controller 2.14.1 or later; Part 2 installs chart 1.6.0, while the official EKS workshop now installs chart 3.5.0.
+> - The 1.23 upgrade assistant upgrades Control Plane only; upgrade capability charts and Data Plane infrastructure/capabilities separately. It checks deployed `app_version` 1.22.0 and defines no 1.23-specific values transformations.
+> - NGINX Ingress Controller support was removed from TIBCO Operated Control Plane in 1.22; prefer Traefik or a supported Gateway API controller for new deployments (see Part 8).
+> - Continue to follow EKS-specific prerequisites for Aurora PostgreSQL, EFS/EBS, IAM, and cluster-version availability; do not infer EKS support solely from Kubernetes 1.37 certification.
 
 ---
 
@@ -857,7 +859,7 @@ Gateway API is the Kubernetes successor to the older `Ingress` API. Instead of a
 - `Gateway` represents the listener and load-balancer entry point.
 - `HTTPRoute` attaches application routes to a Gateway and points traffic to Kubernetes services.
 
-The official TIBCO Platform requirements list Gateway API controller support for both Control Plane and Data Plane usage. For supported controller versions, consult the 1.22.0 system requirements; these versions can differ from those installed by this workshop. Data Plane registration can also accept a customer-provided Gateway API controller when supported by the selected Data Plane type.
+The official TIBCO Platform requirements list Gateway API controller support for both Control Plane and Data Plane usage. For supported controller versions, consult the 1.23.0 system requirements; these versions can differ from those installed by this workshop. Data Plane registration can also accept a customer-provided Gateway API controller when supported by the selected Data Plane type.
 
 For this EKS workshop, keep the default ALB plus Nginx or Traefik ingress path unless you are intentionally validating Gateway API. Gateway API changes the Kubernetes resources created for endpoint exposure, but it does not remove the need for DNS, certificates, network policies, storage, PostgreSQL, or the TIBCO container registry.
 
@@ -1144,7 +1146,7 @@ kubectl get ingressclass
 | EFS storage class | `efs-sc` | Used for CP persistent storage |
 | RDS DB instance ARN (CLI) | `arn:aws:rds:<region>:<account>:db:${TP_CLUSTER_NAME}-db` | Connection details |
 | RDS details (Crossplane) | Secret `${CP_INSTANCE_ID}-aurora-details` in `${CP_INSTANCE_ID}-ns` | |
-| Network Policies | [CP Network Policy Docs](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm#Installation/control-plane-network-policies.htm) | |
+| Network Policies | [CP Network Policy Docs](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm#Installation/control-plane-network-policies.htm) | |
 
 ### Create Namespace and Service Account (CLI method only)
 
@@ -1170,7 +1172,7 @@ kubectl create serviceaccount ${CP_INSTANCE_ID}-sa -n ${CP_INSTANCE_ID}-ns
 
 **Why:** The TIBCO Control Plane router pods use these cryptographic keys to sign and verify user session tokens. `TSC_SESSION_KEY` signs tokens for the TSC (TIBCO Subscription Console) domain. `DOMAIN_SESSION_KEY` signs tokens for custom domain routing. Without this secret, the router pods crash on startup with a missing secret error. The keys must remain stable across upgrades — if they change, all active user sessions are immediately invalidated.
 
-Reference: [TIBCO CP secret requirements](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm#Installation/deploying-control-plane-in-kubernetes.htm)
+Reference: [TIBCO CP secret requirements](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm#Installation/deploying-control-plane-in-kubernetes.htm)
 
 ```bash
 export TSC_SESSION_KEY=$(openssl rand -base64 48 | tr -dc A-Za-z0-9 | head -c32)
@@ -1315,7 +1317,7 @@ export TP_ADMIN_INITIAL_PASSWORD="ChangeMeNow!1"   # Must be changed after first
 
 ### Generate tibco-cp-base Values File
 
-**Why:** The `tibco-cp-base` chart (v1.22.0) is the main TIBCO Control Plane Helm chart. It deploys the router, orchestrator, hybrid proxy, and all CP microservices. Generating a named file (rather than passing all values inline) keeps the configuration auditable and re-usable across upgrades.
+**Why:** The `tibco-cp-base` chart (v1.23.0) is the main TIBCO Control Plane Helm chart. It deploys the router, orchestrator, hybrid proxy, and all CP microservices. Generating a named file (rather than passing all values inline) keeps the configuration auditable and re-usable across upgrades.
 
 > **Source:** [`tp-helm-charts/charts/tibco-cp-base/values.yaml`](https://github.com/TIBCOSoftware/tp-helm-charts/blob/main/charts/tibco-cp-base/values.yaml)
 
@@ -2385,7 +2387,7 @@ kubectl run ssl-test --rm -it --restart=Never \
 helm upgrade --install --wait --timeout 1h --create-namespace \
   -n ${CP_INSTANCE_ID}-ns tibco-cp-base tibco-cp-base \
   --labels layer=1 \
-  --repo "${TP_TIBCO_HELM_CHART_REPO}" --version "1.22.0" \
+  --repo "${TP_TIBCO_HELM_CHART_REPO}" --version "1.23.0" \
   -f ${CP_VALUES_FILE}
 ```
 
@@ -2404,7 +2406,7 @@ kubectl get pods -n ${CP_INSTANCE_ID}-ns
 4. Configure the email server from the Platform Console if you need SES, SMTP, SendGrid, or Microsoft Graph notifications
 5. Create a subscription with your chosen `hostPrefix` (e.g., `dev`) to access the subscription portal
 
-Reference: [Deploying Control Plane in Kubernetes](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm#Installation/deploying-control-plane-in-kubernetes.htm)
+Reference: [Deploying Control Plane in Kubernetes](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm#Installation/deploying-control-plane-in-kubernetes.htm)
 
 ---
 
@@ -2513,7 +2515,7 @@ kubectl get ingress -n ingress-system nginx | awk 'NR==2 { print $3 }'
 | Ingress class name | `nginx` | Used for BWCE capability Ingress objects |
 | EFS storage class | `efs-sc` | Used for BWCE artifact manager and EMS logs |
 | EBS storage class | `ebs-gp3` | Used for EMS capability data |
-| Network Policy Details | [DP Network Policy Docs](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm#UserGuide/controlling-traffic-with-network-policies.htm) | |
+| Network Policy Details | [DP Network Policy Docs](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm#UserGuide/controlling-traffic-with-network-policies.htm) | |
 
 ---
 
@@ -2669,9 +2671,9 @@ kubectl get ingress -n prometheus-system kube-prometheus-stack-grafana \
 
 **Why the order matters:** Data Planes must be deleted from the CP UI first (so TIBCO CP can cleanly remove namespace configuration). Then CP is uninstalled. Then AWS resources (EFS, RDS, security groups) are deleted. Finally, the EKS cluster is deleted. Reversing this order can leave orphaned AWS resources or EKS finalizers that block deletion.
 
-1. **Delete TIBCO Control Plane** — follow [TIBCO CP uninstall guide](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm#Installation/uninstalling-tibco-control-plane.htm)
+1. **Delete TIBCO Control Plane** — follow [TIBCO CP uninstall guide](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm#Installation/uninstalling-tibco-control-plane.htm)
 
-2. **Delete TIBCO Data Plane** — delete from CP UI first: [DP deletion guide](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm#UserGuide/deleting-data-planes.htm)
+2. **Delete TIBCO Data Plane** — delete from CP UI first: [DP deletion guide](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm#UserGuide/deleting-data-planes.htm)
 
 3. **Run clean-up scripts:**
 
@@ -2784,13 +2786,13 @@ global:
 ```bash
 # Step 1: Apply the CRDs to the cluster first
 # (extract the chart or reference the crds/ directory from the downloaded .tgz)
-kubectl apply -f /path/to/tibco-cp-base-1.22.0-extracted/crds/
+kubectl apply -f /path/to/tibco-cp-base-1.23.0-extracted/crds/
 
 # Step 2: Install / upgrade with --skip-crds
 helm upgrade --install --wait --timeout 1h --create-namespace \
   -n ${CP_INSTANCE_ID}-ns tibco-cp-base tibco-cp-base \
   --labels layer=1 \
-  --repo "${TP_TIBCO_HELM_CHART_REPO}" --version "1.22.0" \
+  --repo "${TP_TIBCO_HELM_CHART_REPO}" --version "1.23.0" \
   --skip-crds \
   -f ${CP_VALUES_FILE}
 ```
@@ -2802,7 +2804,7 @@ In an Azure DevOps pipeline, add a dedicated step before the `helm upgrade` step
 kubectl apply -f /azp/_work/1/helm/tibco-cp-base/crds/
 
 # Step 2: Proceed with validation/install using --skip-crds
-helm template tibco-cp-base /azp/_work/1/helm/tibco-cp-base-1.22.0.tgz \
+helm template tibco-cp-base /azp/_work/1/helm/tibco-cp-base-1.23.0.tgz \
   -f /azp/_work/1/s/your-repo/k8s/live/values.yaml \
   --skip-crds
 ```
@@ -2811,7 +2813,7 @@ helm template tibco-cp-base /azp/_work/1/helm/tibco-cp-base-1.22.0.tgz \
 
 ## Additional Resources
 
-- [TIBCO Platform Documentation](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm)
+- [TIBCO Platform Documentation](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm)
 - [tp-helm-charts EKS Workshop](https://github.com/TIBCOSoftware/tp-helm-charts/tree/main/docs/workshop/eks)
 - [eksctl Documentation](https://eksctl.io/)
 - [AWS Load Balancer Controller](https://kubernetes-sigs.github.io/aws-load-balancer-controller/)

@@ -29,7 +29,7 @@ This guide covers the official TIBCO synchronization script, safe copy methods f
 
 - [ ] TIBCO JFrog registry credentials: the registry URL and credentials issued for your TIBCO account (documented defaults: `csgprduswrepoedge.jfrog.io` for US or `csgprdeuwrepoedge.jfrog.io` for EU; repository `tibco-platform-docker-prod`)
 - [ ] AWS IAM credentials with `ecr:GetAuthorizationToken` and push permissions to the target ECR repository
-- [ ] `RELEASE_VERSION` — the TIBCO Platform version being deployed (current example: `1.22.0`)
+- [ ] `RELEASE_VERSION` — the TIBCO Platform version being deployed (current example: `1.23.0`)
 
 ### Clone the TIBCO tp-helm-charts Repository
 
@@ -56,7 +56,7 @@ TIBCO provides an official synchronization script at [`scripts/sync-artifacts/sy
 | `SOURCE_REGISTRY_REPO` | Source repository for platform images (script default) | `tibco-platform-docker-prod` |
 | `SOURCE_REGISTRY_USERNAME` | JFrog username | `john.doe@company.com` |
 | `SOURCE_REGISTRY_PASSWORD` | JFrog password or API token | `AKCp8...` |
-| `RELEASE_VERSION` | Platform version (`major.minor.patch`) | `1.22.0` |
+| `RELEASE_VERSION` | Platform version (`major.minor.patch`) | `1.23.0` |
 | `TARGET_REGISTRY` | Your ECR registry URL | `123456789012.dkr.ecr.us-east-1.amazonaws.com` |
 
 ### Optional Environment Variables
@@ -81,7 +81,7 @@ export SOURCE_REGISTRY="csgprduswrepoedge.jfrog.io"   # EU: csgprdeuwrepoedge.jf
 export SOURCE_REGISTRY_REPO="tibco-platform-docker-prod"
 export SOURCE_REGISTRY_USERNAME="john.doe@company.com"
 export SOURCE_REGISTRY_PASSWORD="AKCp8mnyYZQ..."
-export RELEASE_VERSION="1.22.0"
+export RELEASE_VERSION="1.23.0"
 export TARGET_REGISTRY="123456789012.dkr.ecr.us-east-1.amazonaws.com"
 export TARGET_REGISTRY_USERNAME="AWS"
 export TARGET_REGISTRY_PASSWORD="$ECR_TOKEN"
@@ -117,7 +117,7 @@ Any of the safe methods below perform registry-to-registry copies that stream ra
 
 ## Safe Image Copy Methods
 
-> **Registry/version note:** The official 1.22 platform sync uses the TIBCO registry (`csgprduswrepoedge.jfrog.io` or `csgprdeuwrepoedge.jfrog.io`), repository `tibco-platform-docker-prod`, and the matching 1.22.0 image manifests. The static TCI plugin-image examples below are legacy plugin artifacts; do not use those sample tags as the 1.22 platform bill of materials.
+> **Registry/version note:** The official 1.23 platform sync uses the TIBCO registry (`csgprduswrepoedge.jfrog.io` or `csgprdeuwrepoedge.jfrog.io`), repository `tibco-platform-docker-prod`, and the matching 1.23.0 image manifests. The static TCI plugin-image examples below are legacy plugin artifacts; do not use those sample tags as the 1.23 platform bill of materials.
 
 ### Method 1 — sync-images.sh (Recommended)
 
