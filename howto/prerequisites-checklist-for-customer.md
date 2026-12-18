@@ -109,7 +109,7 @@ These accounts are pre-created by the `eksctl` ClusterConfig recipe when using `
 
 | Requirement | Specification | Notes |
 |-------------|--------------|-------|
-| **Database Engine** | Amazon Aurora PostgreSQL 16 | Or PostgreSQL 16 (RDS). The TIBCO 1.23.0 system requirements list PostgreSQL 17.x; confirm the supported version with TIBCO |
+| **Database Engine** | Amazon Aurora PostgreSQL 17 | Or PostgreSQL 17 (RDS). The TIBCO 1.23.0 system requirements list PostgreSQL 17.x; the workshop uses Aurora 17.7 (LTS) |
 | **Instance Class** | `db.t3.medium` or larger | Based on load |
 | **VPC** | Same as EKS cluster | Or peered VPC |
 | **Security Group** | Allow port 5432 from EKS node security group | |
@@ -497,7 +497,7 @@ Before beginning installation, verify each item:
 - [ ] IRSA service accounts created for ALB controller, External DNS, cert-manager, EFS CSI, EBS CSI
 - [ ] EKS addons installed: `vpc-cni`, `kube-proxy`, `coredns`, `aws-efs-csi-driver`, `aws-ebs-csi-driver`
 - [ ] Amazon EFS created in the same VPC as the EKS cluster
-- [ ] Amazon RDS Aurora PostgreSQL 16 created (for Control Plane)
+- [ ] Amazon RDS Aurora PostgreSQL 17 created (for Control Plane)
 - [ ] Route 53 hosted zone configured for the deployment domain
 - [ ] ACM wildcard certificates in `ISSUED` status
 - [ ] Outbound HTTPS (443) allowed from EKS cluster to internet

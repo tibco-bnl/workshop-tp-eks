@@ -225,8 +225,8 @@ export TP_BASE_DOMAIN_CERT_ARN=""                     # ACM cert ARN for *.${TP_
 # =============================================================================
 # SECTION 10: RDS / DATABASE CONFIGURATION
 # =============================================================================
-# This workshop provisions Aurora PostgreSQL 16.8. The TIBCO 1.23.0 system requirements
-# list PostgreSQL 17.x; confirm the supported version with TIBCO (see releases/v1.23.0.md).
+# This workshop provisions Aurora PostgreSQL 17.7 (Aurora 17 LTS), matching the TIBCO 1.23.0
+# system requirements (PostgreSQL 17.x). See releases/v1.23.0.md.
 # Amazon Aurora PostgreSQL is the recommended option — it provides automatic
 # failover, automatic backups, and scales read capacity independently.
 #

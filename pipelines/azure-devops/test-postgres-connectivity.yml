@@ -29,7 +29,7 @@
 # How it works:
 #   1. Updates kubeconfig for the target EKS cluster
 #   2. Creates a temporary Kubernetes Secret with DB credentials
-#   3. Deploys a Kubernetes Job using the postgres:16 image
+#   3. Deploys a Kubernetes Job using the postgres:17 image
 #      - Stage 1: pg_isready — checks network reachability and DB process
 #      - Stage 2: psql SELECT 1 — validates credentials and DB access
 #      - Stage 3: SSL handshake test — if sslmode != "disable"
@@ -201,7 +201,7 @@ stages:
                     restartPolicy: Never
                     containers:
                       - name: pg-tester
-                        image: postgres:16
+                        image: postgres:17
                         command: ["/bin/bash", "-c"]
                         args:
                           - |

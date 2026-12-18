@@ -134,7 +134,7 @@ eksctl create iamserviceaccount \
 # Install controller
 helm repo add eks https://aws.github.io/eks-charts && helm repo update
 helm upgrade --install --wait --timeout 10m -n kube-system aws-load-balancer-controller \
-  eks/aws-load-balancer-controller \
+  eks/aws-load-balancer-controller --version 3.5.0 \
   --set clusterName="${TP_CLUSTER_NAME}" \
   --set serviceAccount.create=false \
   --set serviceAccount.name=aws-load-balancer-controller
@@ -176,7 +176,7 @@ Verify the CP database is reachable from the cluster:
 
 ```bash
 # Run a temporary pod to test connectivity
-kubectl run -it --rm pg-test --image=postgres:16 --restart=Never -- \
+kubectl run -it --rm pg-test --image=postgres:17 --restart=Never -- \
   psql "host=${CP_DB_HOST} port=5432 dbname=postgres user=${CP_DB_USERNAME} password=${CP_DB_PASSWORD} sslmode=require" \
   -c "SELECT version();" 2>/dev/null
 ```

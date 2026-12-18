@@ -24,7 +24,7 @@ This repository contains workshop guides for deploying TIBCO Platform on Amazon 
 
 ## Current Release Highlights
 
-TIBCO Platform 1.23.0 on EKS adds the AWS ALB (AWS Load Balancer) ingress controller for Control Plane and Kubernetes Data Planes, multiple global container registries selectable per Data Plane, PromQL-based custom alerts with automatic alert actions, Audit History, license and OAuth token expiration alerts, shareable observability dashboard templates, Native Control Tower on Windows, Oracle Database 19c for self-hosted Control Plane, and Kubernetes 1.37 certification. TESSA gains custom/EU OpenAI endpoints, file upload, Google Vertex AI, and a self-hosted deployment chart; TESSA write operations are removed. Capability updates include the new BusinessConnect (Container) capability, BW5/BW6 Not Ready and Restart Count alerts, BW5 Transactions and graceful shutdown, and Flogo upgrades from build zip files and ALB endpoint publishing. The system requirements now list PostgreSQL 17.x; this workshop still provisions Aurora PostgreSQL 16.8 (see the release notes).
+TIBCO Platform 1.23.0 on EKS adds the AWS ALB (AWS Load Balancer) ingress controller for Control Plane and Kubernetes Data Planes, multiple global container registries selectable per Data Plane, PromQL-based custom alerts with automatic alert actions, Audit History, license and OAuth token expiration alerts, shareable observability dashboard templates, Native Control Tower on Windows, Oracle Database 19c for self-hosted Control Plane, and Kubernetes 1.37 certification. TESSA gains custom/EU OpenAI endpoints, file upload, Google Vertex AI, and a self-hosted deployment chart; TESSA write operations are removed. Capability updates include the new BusinessConnect (Container) capability, BW5/BW6 Not Ready and Restart Count alerts, BW5 Transactions and graceful shutdown, and Flogo upgrades from build zip files and ALB endpoint publishing. The system requirements now list PostgreSQL 17.x; this workshop provisions Aurora PostgreSQL 17.7 (LTS).
 
 For version-specific features, chart versions, known issues, and upgrade requirements, see the [v1.23.0 release notes](./releases/v1.23.0) and [v1.23 quick reference](./howto/v1.23/QUICK-REFERENCE). The EKS guides continue to use Aurora with `rds.force_ssl=1`; retain the EKS storage, identity, networking, and DNS prerequisites.
 
@@ -96,7 +96,7 @@ You also need AWS permissions for EKS, IAM, EC2/VPC, Route 53, ACM, EFS, EBS, an
 |------|----------|
 | Kubernetes | TIBCO 1.23.0 certifies Kubernetes 1.37; confirm regional EKS availability |
 | Worker nodes | 3+ `m5a.xlarge` or larger for CP + DP workshops |
-| Database | Amazon Aurora PostgreSQL 16 with `rds.force_ssl=1` (TIBCO 1.23.0 system requirements list PostgreSQL 17.x; see the [release notes](./releases/v1.23.0#eks-requirements-and-operator-notes)) |
+| Database | Amazon Aurora PostgreSQL 17.7 (LTS) with `rds.force_ssl=1`. The TIBCO 1.23.0 system requirements list PostgreSQL 17.x; see the [release notes](./releases/v1.23.0#eks-requirements-and-operator-notes). |
 | Storage | Amazon EFS for shared files, Amazon EBS gp3 for block storage |
 | DNS and TLS | Route 53 hosted zone and ACM wildcard certificate |
 | Ingress and Gateway API | AWS ALB with Traefik for the baseline (1.23.0 certifies Traefik 3.7.13 and ALB 3.5.0; NGINX Ingress Controller support is removed); optional Gateway API with NGINX Gateway Fabric 2.3.0, Traefik `traefik-39.0.7`, Istio 1.28.2, or NetScaler |

@@ -182,13 +182,15 @@ EOF
 helm upgrade --install --wait --timeout 1h --create-namespace --reuse-values \
   -n kube-system aws-load-balancer-controller aws-load-balancer-controller \
   --labels layer=0 \
-  --repo "https://aws.github.io/eks-charts" --version "1.6.0" -f - <<EOF
+  --repo "https://aws.github.io/eks-charts" --version "3.5.0" -f - <<EOF
 clusterName: ${TP_CLUSTER_NAME}
 serviceAccount:
   create: false       # Pre-created by eksctl recipe with IRSA annotation
   name: aws-load-balancer-controller
 EOF
 ```
+
+> **Upgrading from chart 1.6.0:** apply the controller CRDs first and check the IAM role; see [Install AWS Load Balancer Controller](./how-to-cp-and-dp-eks-setup-guide#install-aws-load-balancer-controller) in the CP+DP guide.
 
 ### Install Metrics Server
 

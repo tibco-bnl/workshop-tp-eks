@@ -32,9 +32,9 @@ Consult all 1.23.0 artifact files for charts not listed here and for the exact i
 
 ## 1.23 operations to account for
 
-- Requirements changed: Kubernetes 1.37 certified (was 1.35); PostgreSQL 17.x listed (was 16); Traefik 3.7.13 (was 3.3.4); ALB (AWS Load Balancer) 3.5.0 added for Control Plane and Data Plane. This workshop still provisions Aurora PostgreSQL 16.8, as does the official `tp-helm-charts` EKS workshop; confirm the PostgreSQL version with TIBCO before production use.
+- Requirements changed: Kubernetes 1.37 certified (was 1.35); PostgreSQL 17.x listed (was 16); Traefik 3.7.13 (was 3.3.4); ALB (AWS Load Balancer) 3.5.0 added for Control Plane and Data Plane. This workshop provisions Aurora PostgreSQL 17.7 (the Aurora 17 LTS release; the official `tp-helm-charts` EKS workshop still uses 16.8). Confirm with TIBCO before you upgrade an existing Aurora 16 database.
 - AWS ALB is now a Data Plane ingress controller type in registration and capability configuration. It requires the `alb.ingress.kubernetes.io/certificate-arn` annotation (plus `alb.ingress.kubernetes.io/group.name` to reuse an existing load balancer). The workshop's default ALB + Traefik/NGINX path is unchanged.
-- Flogo app endpoints through ALB need AWS Load Balancer Controller 2.14.1 or later. The shared guides install `aws-load-balancer-controller` chart 1.6.0; the official EKS workshop installs chart 3.5.0. Upgrade and test the controller before routing capabilities through ALB directly.
+- The shared guides install `aws-load-balancer-controller` chart 3.5.0 (controller v3.5.0, as in the official EKS workshop). That meets the Flogo requirement of controller 2.14.1 or later. To upgrade an existing 1.6.0 install, apply the controller CRDs first and check the IAM policy; see Part 2 of the CP+DP guide.
 - BW6 REST Swagger UI behind ALB needs `BW_JAVA_OPTS="-Dbw.rest.swagger.doc.prefix=/<app-path-prefix>"` (AMBW-60869).
 - Multiple global container registries: select one per Data Plane at registration or later. Push images to every registry you add.
 - TESSA write operations are removed; TESSA is read-only. TESSA can be deployed on a self-hosted Control Plane with `tibco-cp-ai-agent`.

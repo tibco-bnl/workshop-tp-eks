@@ -20,8 +20,8 @@ title: TIBCO Platform Control Plane and Data Plane Setup on EKS
 > **Version note:** This shared EKS CP+DP baseline targets Control Plane 1.23.0. See the [1.23 quick reference](./v1.23/QUICK-REFERENCE) and [release notes](../releases/v1.23.0). Release overlays remain available for historical installations.
 
 > **Version 1.23.0 Update**: `tibco-cp-base` is 1.23.0; `dp-configure-namespace` and `dp-core-infrastructure` are both 1.23.5. Chart versions are not necessarily aligned: Messaging is 1.23.8 and Hawk is 1.23.7.
-> - 1.23 certifies Kubernetes 1.37 and lists PostgreSQL 17.x for self-hosted Control Plane (1.22: PostgreSQL 16). This guide, like the official `tp-helm-charts` EKS workshop, still provisions Aurora PostgreSQL 16.8; confirm the supported PostgreSQL version with TIBCO before production use.
-> - 1.23 adds ALB (AWS Load Balancer) 3.5.0 as a supported ingress controller for Control Plane and Data Plane. This guide keeps the two-tier ALB + Traefik/NGINX path. Flogo endpoints published directly through ALB need AWS Load Balancer Controller 2.14.1 or later; Part 2 installs chart 1.6.0, while the official EKS workshop now installs chart 3.5.0.
+> - 1.23 certifies Kubernetes 1.37 and lists PostgreSQL 17.x for self-hosted Control Plane (1.22: PostgreSQL 16). This guide provisions Aurora PostgreSQL 17.7, the Aurora 17 [long-term support release](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html). The official `tp-helm-charts` EKS workshop still uses 16.8. The official upgrade guide has no database step, so confirm with TIBCO before you upgrade an existing Aurora 16 database.
+> - 1.23 adds ALB (AWS Load Balancer) 3.5.0 as a supported ingress controller for Control Plane and Data Plane. This guide keeps the two-tier ALB + Traefik/NGINX path. Part 2 installs AWS Load Balancer Controller chart 3.5.0 (controller v3.5.0), which also meets the Flogo requirement of controller 2.14.1 or later for endpoints published directly through ALB.
 > - The 1.23 upgrade assistant upgrades Control Plane only; upgrade capability charts and Data Plane infrastructure/capabilities separately. It checks deployed `app_version` 1.22.0 and defines no 1.23-specific values transformations.
 > - NGINX Ingress Controller support was removed from TIBCO Operated Control Plane in 1.22; prefer Traefik or a supported Gateway API controller for new deployments (see Part 8).
 > - Continue to follow EKS-specific prerequisites for Aurora PostgreSQL, EFS/EBS, IAM, and cluster-version availability; do not infer EKS support solely from Kubernetes 1.37 certification.
@@ -221,7 +221,7 @@ graph TB
     ALB --> Nginx[Nginx Ingress Controller<br/>or Traefik]
     Nginx --> CP[TIBCO Control Plane<br/>cp1-ns]
     Nginx --> DP[TIBCO Data Plane<br/>dp1-ns]
-    CP --> RDS[(Amazon RDS<br/>Aurora PostgreSQL 16)]
+    CP --> RDS[(Amazon RDS<br/>Aurora PostgreSQL 17)]
     CP --> EFS1[(Amazon EFS<br/>CP Storage)]
     DP --> EFS2[(Amazon EFS<br/>DP Storage)]
     DP --> EBS[(Amazon EBS gp3<br/>EMS Storage)]
@@ -399,13 +399,21 @@ Reference: [AWS Load Balancer Controller documentation](https://kubernetes-sigs.
 helm upgrade --install --wait --timeout 1h --create-namespace --reuse-values \
   -n kube-system aws-load-balancer-controller aws-load-balancer-controller \
   --labels layer=0 \
-  --repo "https://aws.github.io/eks-charts" --version "1.6.0" -f - <<EOF
+  --repo "https://aws.github.io/eks-charts" --version "3.5.0" -f - <<EOF
 clusterName: ${TP_CLUSTER_NAME}
 serviceAccount:
   create: false
   name: aws-load-balancer-controller   # Uses the IRSA-annotated SA created by eksctl
 EOF
 ```
+
+Chart 3.5.0 deploys controller v3.5.0, the ALB version listed in the TIBCO 1.23.0 system requirements. It is also the version the official `tp-helm-charts` EKS workshop installs.
+
+> **Upgrading an existing cluster from chart 1.6.0:** Helm does not update CRDs. Apply the controller CRDs first, as the [v3.0.0 release notes](https://github.com/kubernetes-sigs/aws-load-balancer-controller/releases/tag/v3.0.0) require:
+> ```bash
+> kubectl apply -k "github.com/aws/eks-charts/stable/aws-load-balancer-controller/crds?ref=master"
+> ```
+> The controller's [IAM policy](https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v3.5.0/docs/install/iam_policy.json) gained permissions after v2.6.0, for example `elasticloadbalancing:DescribeListenerAttributes` and `ModifyListenerAttributes`. The `wellKnownPolicies.awsLoadBalancerController` policy in current eksctl releases includes them. If the role was created with an older eksctl, compare it with the v3.5.0 policy before you upgrade.
 
 ### Install Metrics Server
 
@@ -662,9 +670,9 @@ crossplane-components:
         autoMinorVersionUpgrade: false
         databaseName: "postgres"
         dbInstanceClass: "db.t3.medium"
-        dbParameterGroupFamily: "aurora-postgresql16"
+        dbParameterGroupFamily: "aurora-postgresql17"
         engine: "aurora-postgresql"
-        engineVersion: "16.8"
+        engineVersion: "17.7"   # Aurora PostgreSQL 17 LTS release
         engineMode: "provisioned"
         masterUsername: "useradmin"
         port: 5432
@@ -2346,7 +2354,7 @@ kubectl logs -n ${CP_INSTANCE_ID}-ns \
 
 # Alternatively, test the SSL connection from inside the cluster
 kubectl run ssl-test --rm -it --restart=Never \
-  --image=postgres:16 \
+  --image=postgres:17 \
   -- psql "postgresql://${TP_DB_USERNAME}:${TP_DB_PASSWORD}@${TP_DB_HOST}:${TP_DB_PORT}/${TP_DB_NAME}?sslmode=verify-full&sslrootcert=/tmp/bundle.pem"
 ```
 
